@@ -53,6 +53,8 @@
 	  letter-spacing: 0.3rem;
       }
 
+      .heading { line-height: 1.7; }
+
       ruby {
 
       }
@@ -167,6 +169,8 @@
 	      document.body.classList.toggle("hidden-rt");
 	  });
 
+	  wrapRuby();
+
       });
 
       function make_quiz(input) {
@@ -182,6 +186,69 @@
 		  }
 	      }
 	  } );
+      }
+
+      function wrapRuby() {
+	  const startNode = document.getElementById('ruby_config');
+	  if (!startNode) return;
+	  
+	  const parent = startNode.parentNode;
+	  let current = startNode.nextSibling;
+	  let firstRuby = null;
+	  
+	  // 1. startNode 이후 첫 번째 <ruby> 찾기
+	  while (current) {
+	      if (current.nodeType === Node.ELEMENT_NODE && current.tagName.toLowerCase() === 'ruby') {
+		  firstRuby = current;
+		  break;
+	      }
+	      current = current.nextSibling;
+	  }
+	  
+	  if (!firstRuby) return;
+	  
+	  const nodesToWrap = [];
+	  
+	  // 2. 첫 번째 <ruby> 바로 앞의 텍스트 노드 포함(시작 이전부터)
+	  const prevNode = firstRuby.previousSibling;
+	  if (prevNode && prevNode !== startNode && prevNode.nodeType === Node.TEXT_NODE) {
+	      nodesToWrap.push(prevNode);
+	  }
+	  
+	  // 3. <ruby> 그룹과 그 사이/뒤의 텍스트를 수집하되, <ruby>가 아닌 다른 태그를 만나면 중단
+	  current = firstRuby;
+	  let seenRuby = false;
+	  
+	  while (current) {
+	      if (current.nodeType === Node.ELEMENT_NODE) {
+		  if (current.tagName.toLowerCase() === 'ruby') {
+		      seenRuby = true;
+		      nodesToWrap.push(current);
+		  } else {
+		      // 다른 HTML 태그가 나오면 그룹 종료
+		      break;
+		  }
+	      } else if (current.nodeType === Node.TEXT_NODE) {
+		  // 이미 <ruby> 그룹을 지난 뒤의 텍스트라도 다음 형제 태그가 나오기 전까지는 포함
+		  if (seenRuby) {
+		      nodesToWrap.push(current);
+		  }
+	      }
+	      current = current.nextSibling;
+	  }
+	  
+	  // 4. 래퍼 요소로 감싸기 (<p> 내부라면 span 권장)
+	  if (nodesToWrap.length > 0) {
+	      const isInParagraph = parent && parent.tagName.toLowerCase() === 'p';
+	      const wrapper = document.createElement(isInParagraph ? 'span' : 'div');
+	      wrapper.className = 'heading';
+	      if (isInParagraph) {
+		  wrapper.style.display = 'block';
+	      }
+	      
+	      parent.insertBefore(wrapper, nodesToWrap[0]);
+	      nodesToWrap.forEach(node => wrapper.appendChild(node));
+	  }
       }
 
     </script>
