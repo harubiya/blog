@@ -53,7 +53,10 @@
 	  letter-spacing: 0.3rem;
       }
 
-      .heading { line-height: 1.7; }
+      .heading {
+	  line-height: 1.7;
+	  margin-top: -70px;
+      }
 
       ruby {
 
@@ -188,7 +191,7 @@
 	  } );
       }
 
-      function wrapRuby() {
+      function wrapRuby() { 
 	  const startNode = document.getElementById('ruby_config');
 	  if (!startNode) return;
 	  
@@ -261,5 +264,4 @@
    //_\___--~~~~~~-._  |  _.-~~~~~~--...__\\
   //  ) (..----~~~~._\ | /_.~~~~----.....__\\
  ===( INK )==========\\|//====================허름하고 후미진,
-  __ejm\___/________dwb`---`____________________________</pre>
-<pre class="wrap"><span id="ruby_config" style="font-size:0.7em; cursor:pointer">루비토글</span>
+  __ejm\___/________dwb`---`____________________________</pre><pre class="wrap"><span id="ruby_config" style="font-size:0.7em; cursor:pointer">루비토글</span>
